@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pima Lita 254 -Fuel Consumption Management System</title>
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      font-family: system-ui, sans-serif; 
+    }
+    body { 
+      min-height: 100vh; 
+      background: dimgray; 
+      color: whitesmoke; 
+    }
+    #view-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-card {
+      background: darkslategray;
+      border: 1px solid slategray;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 30px black;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .login-header h1 {
+      font-size: 1.4rem;
+      color: deepskyblue;
+      margin-bottom: 0.35rem;
+    }
+    .login-header p {
+      font-size: 0.85rem;
+      color: lightgray;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+      color: lightgray;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      background: black;
+      border: 1px solid slategray;
+      border-radius: 6px;
+      color: white;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: deepskyblue;
+    }
+    .login-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 1.25rem;
+      color: lightgray;
+    }
+    .login-row a {
+      color: deepskyblue;
+      text-decoration: none;
+    }
+    .btn-block {
+      width: 100%;
+      padding: 0.75rem;
+      background: dodgerblue;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-block:hover {
+      background: deepskyblue;
+    }
+    #view-app {
+      display: none;
+      min-height: 100vh;
+    }
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .sidebar { 
+      width: 220px; 
+      background: ghostwhite; 
+      border-right: 1px solid darkslategray; 
+      padding: 1.25rem; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 1.5rem; 
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand { 
+      font-size: 1.1rem; 
+      font-weight: 700; 
+      color: deepskyblue; 
+    }
+    .nav { 
+      list-style: none; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 0.5rem; 
+    }
+    .nav a { 
+      color: black; 
+      text-decoration: none; 
+      font-size: 0.85rem; 
+      padding: 0.6rem; 
+      border-radius: 6px; 
+      display: block; 
+      cursor: pointer; 
+    }
+    .nav a.active, 
+    .nav a:hover { 
+      background: dodgerblue; 
+      color: white; 
+    }
+    .main { 
+      flex: 1; 
+      padding: 1.5rem; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 1.25rem; 
+    }
+    .header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+    }
+    .header h1 { 
+      font-size: 1.3rem; 
+      color: white; 
+    }
+    .header p {
+      font-size: 0.8rem; 
+      color: lightgray;
+    }
+    .btn { 
+      background: dodgerblue; 
+      color: white; 
+      border: none; 
+      padding: 0.5rem 1rem; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: 600; 
+      font-size: 0.85rem; 
+    }
+    .btn:hover {
+      background: deepskyblue;
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .stats { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+      gap: 1rem; 
+      margin-bottom: 1.25rem;
+    }
+    .card { 
+      background: darkslategray; 
+      border: 1px solid slategray; 
+      border-radius: 8px; 
+      padding: 1rem; 
+      margin-bottom: 1rem;
+    }
+    .card h3 { 
+      font-size: 0.75rem; 
+      color: lightgray; 
+      text-transform: uppercase; 
+      margin-bottom: 0.35rem; 
+    }
+    .card p { 
+      font-size: 1.4rem; 
+      font-weight: 700; 
+      color: white; 
+    }
+    .card span { 
+      font-size: 0.75rem; 
+      color: mediumseagreen; 
+    }
+    .content-grid { 
+      display: grid; 
+      grid-template-columns: 2fr 1fr; 
+      gap: 1rem; 
+    }
+    .analytics-grid { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 1rem; 
+      margin-bottom: 1rem;
+    }
+    .tank-grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+      gap: 1.25rem; 
+      margin-bottom: 1rem;
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      font-size: 0.85rem; 
+    }
+    th, td { 
+      padding: 0.65rem 0.5rem; 
+      text-align: left; 
+      border-bottom: 1px solid slategray; 
+    }
+    th { 
+      color: lightgray; 
+      font-size: 0.75rem; 
+    }
+    .badge { 
+      padding: 0.2rem 0.5rem; 
+      border-radius: 4px; 
+      font-size: 0.75rem; 
+      color: white; 
+      display: inline-block;
+    }
+    .badge-diesel { background: dodgerblue; }
+    .badge-petrol { background: mediumseagreen; }
+    .badge-active { background: mediumseagreen; }
+    .badge-maintenance { background: darkorange; }
+    .badge-flagged { background: crimson; }
+    .bar, .gauge-track, .chart-bar-track { 
+      height: 8px; 
+      background: black; 
+      border-radius: 4px; 
+      overflow: hidden; 
+    }
+    .gauge-track { 
+      height: 12px; 
+      border: 1px solid slategray; 
+    }
+    .fill { 
+      height: 100%; 
+      background: deepskyblue; 
+    }
+    .chart-bar-item { 
+      margin-bottom: 0.85rem; 
+      font-size: 0.85rem; 
+    }
+    .chart-bar-meta { 
+      display: flex; 
+      justify-content: space-between; 
+      margin-bottom: 0.35rem; 
+      color: lightgray; 
+    }
+    .alert-box { 
+      background: maroon; 
+      border: 1px dashed crimson; 
+      border-radius: 6px; 
+      padding: 0.75rem; 
+      font-size: 0.8rem; 
+      color: pink; 
+      margin-top: 1rem; 
+    }
+    .filter-bar { 
+      display: flex; 
+      gap: 0.75rem; 
+      background: darkslategray; 
+      padding: 0.75rem 1rem; 
+      border-radius: 8px; 
+      border: 1px solid slategray; 
+      margin-bottom: 1rem; 
+    } 
+    .search-input { 
+      background: black; 
+      border: 1px solid slategray; 
+      color: white; 
+      padding: 0.45rem 0.75rem; 
+      border-radius: 6px; 
+      font-size: 0.85rem; 
+      flex: 1; 
+    }
+  
+    @media (max-width: 850px) {
+      .app-container { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .main { padding: 1rem; }
+      .content-grid, .analytics-grid { grid-template-columns: 1fr; }
+      table { min-width: 650px; }
+      .card { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <section id="view-login">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>⛽ Pima Lita 254</h1>
+        <p>Fuel Consumption Management System</p>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="role">User Authorization Role</label>
+          <select id="role" class="form-control">
+            <option value="Fleet Manager">Fleet Manager</option>
+            <option value="Station Operator">Fuel Station Operator</option>
+            <option value="System Administrator">System Administrator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="username">Staff ID / Corporate Email</label>
+          <input type="text" id="username" class="form-control" placeholder="Enter staff ID or email" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+        </div>
+        <div class="login-row">
+          <label><input type="checkbox"> Remember session</label>
+          <span style="color:lightgray;">Demo account available in project README</span>
+        </div>
+        <button type="submit" class="btn-block">Authenticate &  Enter Dashboard</button>
+      </form>
+    </div>
+  </section>
+  <div id="view-app">
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="brand">⛽ Pima Lita 254</div>
+        <ul class="nav">
+          <li><a class="active" onclick="switchTab('tab-dashboard', this)">📊 Dashboard</a></li>
+          <li><a onclick="switchTab('tab-vehicles', this)">🚚 Vehicles</a></li>
+          <li><a onclick="switchTab('tab-drivers', this)">👨‍✈️ Drivers></a></li>
+          <li><a onclick="switchTab('tab-dispense', this)">⛽ Dispense Logs</a></li>
+          <li><a onclick="switchTab('tab-tanks', this)">🛢️ Storage Tanks</a></li>
+          <li><a onclick="switchTab('tab-reports', this)">📈 Reports</a></li>
+          <li><a onclick="handleLogout()">🚪 Logout</a></li>
+        </ul>
+      </aside>
+      <main class="main">
+        <div id="tab-dashboard" class="tab-pane active">
+          <header class="header" style="margin-bottom: 1.25rem;">
+            <div>
+              <h1>Operational Overview</h1>
+              <p>Real-time Fleet Fuel Telemetry</p>
+            </div>
+            <button class="btn" onclick="openDispenseForm()">+ Log Dispense</button>
+          </header>
+          <section class="stats">
+            <div class="card">
+              <h3>Monthly Fuel Used</h3>
+              <p id="monthlyFuel">0 L</p>
+              <span>▼ 4.2% vs target</span>
+            </div>
+            <div class="card">
+              <h3>Total Fuel Cost</h3>
+              <p id="totalFuelCost">KSh 0</p>
+              <span>Budget: $45,000</span>
+            </div>
+            <div class="card">
+              <h3>Active Fleet</h3>
+              <p id="activeFleet">0 / 0</p>
+              <span style="color: darkorange;">● 4 in service</span>
+            </div>
+            <div class="card">
+              <h3>Avg Efficiency</h3>
+              <p id="avgEfficiency">— km/L</p>
+              <span>▲ +0.3 km/L</span>
+            </div>
+          </section>
+          <div class="content-grid">
+            <section class="card">
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">📋 Recent Dispense Logs</h2>
+              <table>
+                <thead>
+                  <tr><th>Time</th><th>Vehicle</th><th>Driver</th><th>Fuel</th><th>Liters</th><th>Cost</th></tr>
+                </thead>
+                <tbody id="recentDispenseBody"><tr><td colspan="6">Loading records...</td></tr></tbody>
+              </table>
+            </section>
+            <section class="card">
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">🛢️ Depot Storage Tanks</h2>
+              <div style="margin-bottom: 0.85rem; font-size: 0.8rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;"><span>Diesel Tank 1</span><span>78% (39k L)</span></div>
+                <div class="bar"><div class="fill" style="width: 78%;"></div></div>
+              </div>
+              <div style="margin-bottom: 0.85rem; font-size: 0.8rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;"><span>Petrol Tank 2</span><span>45% (13k L)</span></div>
+                <div class="bar"><div class="fill" style="width: 45%; background: mediumseagreen;"></div></div>
+              </div>
+              <div class="alert-box">
+                ⚠️ <strong>Flagged:</strong> Vehicle KDE-553C recorded an odometer jump vs trip log.
+              </div>
+            </section>
+          </div>
+        </div>
+        <div id="tab-vehicles" class="tab-pane">
+          <header class="header" style="margin-bottom: 1.25rem;">
+            <div>
+              <h1>Fleet Vehicles Registry</h1>
+              <p>Fleet Assets & Fuel Specifications</p>
+            </div>
+            <button class="btn" onclick="openVehicleForm()">+ Add Vehicle</button>
+          </header>
+          <section class="stats">
+            <div class="card"><h3>Total Registered</h3><p id="vehicleTotal">0 Units</p><span>100% telemetry synced</span></div>
+            <div class="card"><h3>Active on Road</h3><p id="vehicleActive">0 Units</p><span>92% operational</span></div>
+            <div class="card"><h3>Under Maintenance</h3><p id="vehicleMaintenance">0 Units</p><span style="color: darkorange;">Scheduled service</span></div>
+            <div class="card"><h3>Fleet Economy</h3><p id="fleetEconomy">— km/L</p><span>Target: 8.0 km/L</span></div>
+          </section>
+          <div class="filter-bar">
+            <input id="vehicleSearch" type="text" class="search-input" placeholder="Search vehicle by registration plate or model...">
+          </div>
+          <section class="card">
+            <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">🚚 Vehicle Fleet Roster</h2>
+            <table>
+              <thead>
+                <tr><th>Plate No.</th><th>Make &amp; Model</th><th>Driver</th><th>Fuel</th><th>Tank Cap</th><th>Odometer</th><th>Status</th></tr>
+              </thead>
+              <tbody id="vehiclesBody"><tr><td colspan="7">Loading vehicles...</td></tr></tbody>
+            </table>
+          </section>
+        </div>
+        <div id="tab-drivers" class="tab-pane">
+
+  <div class="page-header">
+    <h2>Driver Management</h2>
+
+    <button onclick="openDriverForm()">
+      + Register Driver
+    </button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Phone Number</th>
+        <th>License Number</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody id="driversBody">
+      <tr>
+        <td colspan="4">No drivers registered yet.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+        <div id="tab-dispense" class="tab-pane">
+          <header class="header" style="margin-bottom: 1.25rem;">
+            <div>
+              <h1>Fuel Dispense Audit Trail</h1>
+              <p>Transaction History & Calibration Logs</p>
+            </div>
+            <button class="btn" onclick="openDispenseForm()">+ Log Dispense</button>
+          </header>
+          <section class="stats">
+            <div class="card"><h3>Today's Liters</h3><p id="todayLitres">0 L</p><span>18 transactions</span></div>
+            <div class="card"><h3>Today's Cost</h3><p id="todayCost">KSh 0</p><span>Avg $1.40/L</span></div>
+            <div class="card"><h3>Verified Audits</h3><p id="verifiedAudits">0 / 0</p><span>94% clean pass</span></div>
+            <div class="card"><h3>Discrepancies</h3><p id="flaggedCount" style="color: pink;">0 Flagged</p><span style="color: crimson;">Audit investigation</span></div>
+          </section>
+          <section class="card">
+            <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">📋 Recent Dispensing Transactions</h2>
+            <table>
+              <thead>
+                <tr><th>Txn ID</th><th>Time</th><th>Plate</th><th>Driver</th><th>Pump Station</th><th>Fuel</th><th>Volume</th><th>Cost</th><th>Audit Status</th></tr>
+              </thead>
+              <tbody id="dispenseBody"><tr><td colspan="9">Loading transactions...</td></tr></tbody>
+            </table>
+          </section>
+        </div>
+        <div id="tab-tanks" class="tab-pane">
+          <header class="header" style="margin-bottom: 1.25rem;">
+            <div>
+              <h1>Depot Fuel Storage Tanks</h1>
+              <p>Real-time Inventory & Refill Scheduling</p>
+            </div>
+            <button class="btn" onclick="openTankDeliveryForm()">+ Record Bulk Delivery</button>
+          </header>
+          <section class="stats">
+            <div class="card"><h3>Total Stock</h3><p id="totalStock">0 L</p><span>Capacity: 90,000 L</span></div>
+            <div class="card"><h3>Stock Value</h3><p id="stockValue">KSh 0</p><span>Current valuation</span></div>
+            <div class="card"><h3>Reserve Run Time</h3><p id="reserveDays">—</p><span>Based on avg usage</span></div>
+            <div class="card"><h3>Tank Sensors</h3><p id="tankCount">0 Tanks</p><span>All telemetry synced</span></div>
+          </section>
+          <section class="tank-grid" id="tankCards"><p>Loading storage tanks...</p></section>
+        </div>
+        <div id="tab-reports" class="tab-pane">
+          <header class="header" style="margin-bottom: 1.25rem;">
+            <div>
+              <h1>Fuel Consumption Analytics & Reports</h1>
+              <p>Fleet Performance, Cost Variances &amp; Driver Rankings</p>
+            </div>
+            <button class="btn" onclick="exportReport()">📥 Export Report</button>
+          </header>
+          <div class="analytics-grid">
+            <section class="card">
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">📊 Monthly Fuel Consumption</h2>
+              <div id="consumptionReport">Loading report...</div>
+            </section>
+            <section class="card">
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">🏆 Vehicle Fuel Economy</h2>
+              <div style="overflow-x:auto">
+                <table><thead><tr><th>Vehicle</th><th>Distance</th><th>Fuel</th><th>Economy</th></tr></thead>
+                <tbody id="efficiencyReport"><tr><td colspan="4">Loading...</td></tr></tbody></table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="appModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
+    <div class="card" style="width:100%; max-width:520px; max-height:90vh; overflow:auto; background:darkslategray;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2 id="modalTitle" style="font-size:1rem;">Add record</h2>
+        <button class="btn" type="button" onclick="closeModal()">Close</button>
+      </div>
+      <form id="modalForm"></form>
+    </div>
+  </div>
+  <div id="toast" style="display:none; position:fixed; right:20px; bottom:20px; background:darkslategray; border:1px solid slategray; padding:1rem; border-radius:8px; z-index:1100;"></div>
+    <script src="app.js"></script>
+</body>
+</html>
