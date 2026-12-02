@@ -65,18 +65,69 @@ app.post("/api/vehicles",auth,(req,res)=>{
     res.status(201).json({message:"Vehicle added",id:info.lastInsertRowid});
   } catch(e){res.status(409).json({message:"Registration number already exists"});}
 });
-app.put("/api/vehicles/:id",auth,(req,res)=>{
-  const {registration_number,model,fuel_type,tank_capacity,odometer,status}=req.body||{};
-  if(!registration_number||!model||!["Diesel","Petrol"].includes(fuel_type)||!["Active","Maintenance","Inactive"].includes(status)
-   ||!Number.isFinite(capacity) || capacity <= 0 ||!Number.isFinite(reading) || reading < 0)
-    return res.status(400).json({message:"Invalid vehicle details"});
+app.put("/api/vehicles/:id", auth, (req, res) => {
+  const {
+    registration_number,
+    model,
+    fuel_type,
+    tank_capacity,
+    odometer,
+    status
+  } = req.body || {};
+  const capacity = Number(tank_capacity);
+  const reading = Number(odometer);
+  if (
+    !registration_number ||
+    !model ||
+    !["Diesel", "Petrol"].includes(fuel_type) ||
+    !["Active", "Maintenance", "Inactive"].includes(status) ||
+    !Number.isFinite(capacity) ||
+    capacity <= 0 ||
+    !Number.isFinite(reading) ||
+    reading < 0
+  ) {
+    return res.status(400).json({
+      message: "Invalid vehicle details"
+    });
+  }
   try {
-    const result=db.prepare(`UPDATE vehicles SET registration_number=?,model=?,fuel_type=?,tank_capacity=?,odometer=?,status=? WHERE id=?`)
-      .run(registration_number.trim().toUpperCase(),model,fuel_type,number(tank_capacity),number(odometer),status,req.params.id);
-    if(!r.changes)return res.status(404).json({message:"Vehicle not found"});
-    res.json({message:"Vehicle updated"});
-  } catch(e){
-  res.status(409).json({message:"Could not update vehicle as Registration number already exists"});}
+    const result = db.prepare(`
+      UPDATE vehicles
+      SET registration_number = ?,
+          model = ?,
+          fuel_type = ?,
+          tank_capacity = ?,
+          odometer = ?,
+          status = ?
+      WHERE id = ?
+    `).run(
+      registration_number.trim().toUpperCase(),
+      model.trim(),
+      fuel_type,
+      capacity,
+      reading,
+      status,
+      req.params.id
+    );
+    if (result.changes === 0) {
+      return res.status(404).json({
+        message: "Vehicle not found"
+      });
+    }
+    res.json({
+      message: "Vehicle updated successfully"
+    });
+  } catch (e) {
+    console.error("VEHICLE UPDATE ERROR:", e);
+    if (e.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return res.status(409).json({
+        message: "This registration number already exists"
+      });
+    }
+    res.status(500).json({
+      message: "An error occurred while updating the vehicle"
+    });
+  }
 });
 app.delete("/api/vehicles/:id",auth,adminOnly,(req,res)=>{
   try {
