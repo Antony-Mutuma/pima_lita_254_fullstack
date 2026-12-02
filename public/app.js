@@ -1,6 +1,6 @@
 const API = "";
 let token = localStorage.getItem("pima_token") || "";
-let vehiclesCache = [], driversCache = [], tanksCache = [];
+let vehiclesCache = [], driversCache = [], tanksCache = [], fuelCache = [];
 
 const money = n => "KSh " + Number(n || 0).toLocaleString("en-KE",{maximumFractionDigits:2});
 const litres = n => Number(n || 0).toLocaleString("en-KE",{maximumFractionDigits:1}) + " L";
@@ -237,20 +237,209 @@ async function refreshDashboard(){
     <td>${esc(f.registration_number)}</td><td>${esc(f.driver_name||"—")}</td><td>${badge(f.fuel_type)}</td>
     <td>${litres(f.litres)}</td><td>${money(f.cost)}</td></tr>`).join("")||'<tr><td colspan="6">No transactions yet</td></tr>';
 }
-async function refreshVehicles(){
-  vehiclesCache=await api("/api/vehicles");
-  const body=document.getElementById("vehiclesBody");
-  if(body)body.innerHTML=vehiclesCache.map(v=>`<tr>
-    <td><strong>${esc(v.registration_number)}</strong></td><td>${esc(v.model)}</td><td>${esc(v.driver_name||"—")}</td>
-    <td>${badge(v.fuel_type)}</td><td>${litres(v.tank_capacity)}</td><td>${Number(v.odometer).toLocaleString()} km</td><td>${badge(v.status)}</td></tr>`).join("")||'<tr><td colspan="7">No vehicles registered</td></tr>';
+
+async function refreshVehicles() {
+  vehiclesCache = await api("/api/vehicles");
+  const body = document.getElementById("vehiclesBody");
+  if (!body) return;
+  body.innerHTML = vehiclesCache.map(v => `
+    <tr>
+      <td><strong>${esc(v.registration_number)}</strong></td>
+      <td>${esc(v.model)}</td>
+      <td>${esc(v.driver_name || "—")}</td>
+      <td>${badge(v.fuel_type)}</td>
+      <td>${litres(v.tank_capacity)}</td>
+      <td>${Number(v.odometer).toLocaleString()} km</td>
+      <td>${badge(v.status)}</td>
+      <td>
+        <button onclick="editVehicle(${v.id})">Edit</button>
+        <button onclick="deleteVehicle(${v.id})">Delete</button>
+      </td>
+    </tr>
+  `).join("") ||
+  '<tr><td colspan="8">No vehicles registered</td></tr>';
 }
-async function refreshFuel(){
-  const records=await api("/api/fuel");
-  document.getElementById("dispenseBody").innerHTML=records.map(f=>`<tr>
-    <td>#${esc(f.transaction_code||f.id)}</td><td>${esc(new Date(f.fuel_date).toLocaleString())}</td>
-    <td>${esc(f.registration_number)}</td><td>${esc(f.driver_name||"—")}</td><td>${esc(f.pump_station||"—")}</td>
-    <td>${badge(f.fuel_type)}</td><td>${litres(f.litres)}</td><td>${money(f.cost)}</td><td>${badge(f.audit_status)}</td></tr>`).join("")||'<tr><td colspan="9">No fuel transactions yet</td></tr>';
+function editVehicle(id) {
+  const vehicle = vehiclesCache.find(
+    v => Number(v.id) === Number(id)
+  );
+  if (!vehicle) {
+    return toast("Vehicle not found");
+  }
+  showForm("Edit Vehicle", [
+    {name:"registration_number",label:"Registration number"},
+    {name:"model",label:"Make and model"},
+    {
+      name:"fuel_type",
+      label:"Fuel type",
+      type:"select",
+      options:[
+        {value:"Diesel",label:"Diesel"},
+        {value:"Petrol",label:"Petrol"}
+      ]
+    },
+    {name:"tank_capacity",label:"Tank capacity (litres)",type:"number",step:"0.1",min:0},
+    {name:"odometer",label:"Current odometer (km)",type:"number",step:"0.1",min:0},
+    {
+      name:"status",
+      label:"Status",
+      type:"select",
+      options:[
+        {value:"Active",label:"Active"},
+        {value:"Maintenance",label:"Maintenance"},
+        {value:"Inactive",label:"Inactive"}
+      ]
+    }
+  ], data => api(`/api/vehicles/${id}`, {
+    method:"PUT",
+    body:JSON.stringify(data)
+  }));
+  const form = document.getElementById("modalForm");
+  form.elements.registration_number.value = vehicle.registration_number;
+  form.elements.model.value = vehicle.model;
+  form.elements.fuel_type.value = vehicle.fuel_type;
+  form.elements.tank_capacity.value = vehicle.tank_capacity;
+  form.elements.odometer.value = vehicle.odometer;
+  form.elements.status.value = vehicle.status;
 }
+async function deleteVehicle(id) {
+  const vehicle = vehiclesCache.find(
+    v => Number(v.id) === Number(id)
+  );
+
+  if (!vehicle) return toast("Vehicle not found");
+
+  if (!confirm(
+    `Are you sure you want to delete ${vehicle.registration_number}?`
+  )) return;
+
+  try {
+    const result = await api(`/api/vehicles/${id}`, {
+      method:"DELETE"
+    });
+
+    toast(result.message);
+    await refreshAll();
+
+  } catch(error) {
+    alert(error.message);
+  }
+}
+async function refreshFuel() {
+  fuelCache = await api("/api/fuel");
+  const body = document.getElementById("dispenseBody");
+  if (!body) return;
+  body.innerHTML = fuelCache.map(f => `
+    <tr>
+      <td>#${esc(f.transaction_code || f.id)}</td>
+      <td>${esc(new Date(f.fuel_date).toLocaleString())}</td>
+      <td>${esc(f.registration_number)}</td>
+      <td>${esc(f.driver_name || "—")}</td>
+      <td>${esc(f.pump_station || "—")}</td>
+      <td>${badge(f.fuel_type)}</td>
+      <td>${litres(f.litres)}</td>
+      <td>${money(f.cost)}</td>
+      <td>${badge(f.audit_status)}</td>
+      <td>
+        <button onclick="editFuel(${f.id})">Edit</button>
+        <button onclick="deleteFuel(${f.id})">Delete</button>
+      </td>
+    </tr>
+  `).join("") ||
+  '<tr><td colspan="10">No fuel transactions yet</td></tr>';
+}
+async function editFuel(id) {
+  const fuel = fuelCache.find(
+    f => Number(f.id) === Number(id)
+  );
+  if (!fuel) return toast("Fuel transaction not found");
+  await loadLookups();
+  showForm("Edit Fuel Dispense", [
+    {
+      name:"vehicle_id",
+      label:"Vehicle",
+      type:"select",
+      options:vehiclesCache.map(v => ({
+        value:v.id,
+        label:v.registration_number + " — " + v.model
+      }))
+    },
+    {
+      name:"driver_id",
+      label:"Driver",
+      type:"select",
+      required:false,
+      options:[
+        {value:"",label:"Select driver"},
+        ...driversCache.map(d => ({
+          value:d.id,
+          label:d.full_name
+        }))
+      ]
+    },
+    {
+      name:"tank_id",
+      label:"Storage tank",
+      type:"select",
+      required:false,
+      options:[
+        {value:"",label:"Not linked to a tank"},
+        ...tanksCache.map(t => ({
+          value:t.id,
+          label:t.name + " (" + litres(t.current_stock) + " available)"
+        }))
+      ]
+    },
+    {name:"pump_station",label:"Pump station"},
+    {name:"fuel_date",label:"Date and time",type:"datetime-local"},
+    {name:"litres",label:"Litres dispensed",type:"number",step:"0.1",min:0.1},
+    {name:"unit_price",label:"Price per litre (KSh)",type:"number",step:"0.01",min:0},
+    {name:"odometer",label:"Odometer reading (km)",type:"number",step:"0.1",min:0},
+    {name:"notes",label:"Notes",required:false}
+  ], data => {
+    data.vehicle_id = Number(data.vehicle_id);
+    data.driver_id = data.driver_id ? Number(data.driver_id) : null;
+    data.tank_id = data.tank_id ? Number(data.tank_id) : null;
+    return api(`/api/fuel/${id}`, {
+      method:"PUT",
+      body:JSON.stringify(data)
+    });
+  });
+  const form = document.getElementById("modalForm");
+  form.elements.vehicle_id.value = fuel.vehicle_id;
+  form.elements.driver_id.value = fuel.driver_id || "";
+  form.elements.tank_id.value = fuel.tank_id || "";
+  form.elements.pump_station.value = fuel.pump_station || "Depot 01";
+  form.elements.fuel_date.value = String(fuel.fuel_date).replace(" ", "T").slice(0,16);
+  form.elements.litres.value = fuel.litres;
+  form.elements.unit_price.value = fuel.unit_price;
+  form.elements.odometer.value = fuel.odometer;
+  form.elements.notes.value = fuel.notes || "";
+}
+async function deleteFuel(id) {
+  const fuel = fuelCache.find(
+    f => Number(f.id) === Number(id)
+  );
+
+  if (!fuel) return toast("Fuel transaction not found");
+
+  if (!confirm(
+    `Delete fuel transaction ${fuel.transaction_code || fuel.id}?`
+  )) return;
+
+  try {
+    const result = await api(`/api/fuel/${id}`, {
+      method:"DELETE"
+    });
+
+    toast(result.message);
+    await refreshAll();
+
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
 async function refreshTanks(){
   tanksCache=await api("/api/tanks");
   const total=tanksCache.reduce((s,t)=>s+Number(t.current_stock),0);

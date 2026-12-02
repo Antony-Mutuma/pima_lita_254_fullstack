@@ -67,21 +67,23 @@ app.post("/api/vehicles",auth,(req,res)=>{
 });
 app.put("/api/vehicles/:id",auth,(req,res)=>{
   const {registration_number,model,fuel_type,tank_capacity,odometer,status}=req.body||{};
-  if(!registration_number||!model||!["Diesel","Petrol"].includes(fuel_type)||!["Active","Maintenance","Inactive"].includes(status))
+  if(!registration_number||!model||!["Diesel","Petrol"].includes(fuel_type)||!["Active","Maintenance","Inactive"].includes(status)
+   ||!Number.isFinite(capacity) || capacity <= 0 ||!Number.isFinite(reading) || reading < 0)
     return res.status(400).json({message:"Invalid vehicle details"});
   try {
-    const r=db.prepare(`UPDATE vehicles SET registration_number=?,model=?,fuel_type=?,tank_capacity=?,odometer=?,status=? WHERE id=?`)
+    const result=db.prepare(`UPDATE vehicles SET registration_number=?,model=?,fuel_type=?,tank_capacity=?,odometer=?,status=? WHERE id=?`)
       .run(registration_number.trim().toUpperCase(),model,fuel_type,number(tank_capacity),number(odometer),status,req.params.id);
     if(!r.changes)return res.status(404).json({message:"Vehicle not found"});
     res.json({message:"Vehicle updated"});
-  } catch(e){res.status(400).json({message:"Could not update vehicle"});}
+  } catch(e){
+  res.status(409).json({message:"Could not update vehicle as Registration number already exists"});}
 });
 app.delete("/api/vehicles/:id",auth,adminOnly,(req,res)=>{
   try {
-    const r=db.prepare("DELETE FROM vehicles WHERE id=?").run(req.params.id);
+    const result=db.prepare("DELETE FROM vehicles WHERE id=?").run(req.params.id);
     if(!r.changes)return res.status(404).json({message:"Vehicle not found"});
     res.json({message:"Vehicle deleted"});
-  } catch(e){res.status(409).json({message:"Vehicle has fuel records and cannot be deleted"});}
+  } catch(error){res.status(409).json({message:"Vehicle has fuel records and cannot be deleted"});}
 });
 app.get("/api/drivers", auth, (req, res) => {
   res.json(
@@ -222,6 +224,79 @@ app.post("/api/fuel",auth,(req,res)=>{
   });
   try {const id=transaction();res.status(201).json({message:"Dispense recorded",id,audit_status:audit});}
   catch(e){res.status(400).json({message:e.message||"Could not save dispense"});}
+});
+/* EDIT FUEL DISPENSE RECORD */
+app.put("/api/fuel/:id", auth, adminOnly, (req, res) => {
+  const {vehicle_id,driver_id,tank_id,pump_station,fuel_date,litres,unit_price,odometer,notes} = req.body || {};
+  const l = number(litres);
+  const p = number(unit_price);
+  const odo = number(odometer);
+  const vid = number(vehicle_id);
+  const id = number(req.params.id);
+if (!Number.isInteger(id) || id <= 0 ||!Number.isInteger(vid) || vid <= 0 ||!fuel_date ||!Number.isFinite(l) || l <= 0 ||!Number.isFinite(p) || p < 0 ||!Number.isFinite(odo) || odo < 0) {
+    return res.status(400).json({message: "Invalid fuel transaction details"
+    });
+  }
+  const oldRecord = db.prepare("SELECT * FROM fuel_records WHERE id = ?").get(id);
+  if (!oldRecord) {
+    return res.status(404).json({message: "Fuel transaction not found"});
+  }
+  const vehicle = db.prepare("SELECT * FROM vehicles WHERE id = ?").get(vid);
+  if (!vehicle) {return res.status(404).json({message: "Vehicle not found"});
+  }
+  if (driver_id && !db.prepare("SELECT id FROM drivers WHERE id = ?").get(driver_id)) {
+    return res.status(404).json({message: "Driver not found"});
+  }
+  if (tank_id && !db.prepare("SELECT id FROM tanks WHERE id = ?").get(tank_id)) {
+    return res.status(404).json({message: "Tank not found"});
+  }
+  try {
+    const updateTransaction = db.transaction(() => {
+  if (oldRecord.tank_id){db.prepare(`UPDATE tanks
+    SET current_stock = current_stock + ?WHERE id = ?`).run(oldRecord.litres, oldRecord.tank_id);
+      }
+      if (tank_id) {const tank = db.prepare("SELECT * FROM tanks WHERE id = ?").get(tank_id);
+      if (!tank || tank.current_stock < l) {
+        throw new Error("Insufficient tank stock");
+        }
+      db.prepare(`UPDATE tanks SET current_stock = current_stock - ?WHERE id = ?`).run(l, tank_id);
+      }
+      db.prepare(`
+        UPDATE fuel_records
+        SET vehicle_id = ?,
+            driver_id = ?,
+            tank_id = ?,
+            pump_station = ?,
+            fuel_date = ?,
+            litres = ?,
+            unit_price = ?,
+            cost = ?,
+            odometer = ?,
+            notes = ?
+        WHERE id = ?
+      `).run(
+        vid,
+        driver_id || null,
+        tank_id || null,
+        pump_station || "Depot 01",
+        fuel_date,
+        l,
+        p,
+        l * p,
+        odo,
+        notes || null,
+        id
+      );
+    });
+    updateTransaction();
+    res.json({
+      message: "Fuel dispense record updated successfully"
+    });
+  } catch (error) {
+    res.status(400).json({
+      message: error.message || "Could not update fuel record"
+    });
+  }
 });
 app.delete("/api/fuel/:id",auth,adminOnly,(req,res)=>{
   const r=db.prepare("DELETE FROM fuel_records WHERE id=?").run(req.params.id);
