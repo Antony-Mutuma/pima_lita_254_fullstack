@@ -102,7 +102,15 @@ if (!vehicleCount) {
   insertTank.run("Tank 1: Heavy Diesel","Diesel",50000,39000);
   insertTank.run("Tank 2: Unleaded Petrol","Petrol",30000,13500);
   insertTank.run("Tank 3: Generator Reserve","Diesel",10000,2200);
+for (const tank of seedTanks) {
+  const existingTank = db.prepare(
+    "SELECT id FROM tanks WHERE name = ?"
+  ).get(tank[0]);
 
+  if (!existingTank) {
+    insertTank.run(...tank);
+  }
+}
   const insertFuel = db.prepare(`INSERT INTO fuel_records
     (transaction_code,vehicle_id,driver_id,tank_id,pump_station,fuel_date,litres,unit_price,cost,odometer,audit_status)
     VALUES(?,?,?,?,?,?,?,?,?,?,?)`);

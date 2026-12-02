@@ -238,11 +238,20 @@ app.get("/api/test-route", (req, res) => {
   });
 });
 
-
 app.get("/api/fuel",auth,(req,res)=>{
-  res.json(db.prepare(`SELECT f.*,v.registration_number,v.model,v.fuel_type,d.full_name AS driver_name
-    FROM fuel_records f JOIN vehicles v ON v.id=f.vehicle_id
-    LEFT JOIN drivers d ON d.id=f.driver_id ORDER BY f.fuel_date DESC,f.id DESC`).all());
+  res.json(db.prepare(`
+    SELECT
+      f.*,
+      v.registration_number,
+      v.model,
+      t.fuel_type AS fuel_type,
+      d.full_name AS driver_name
+    FROM fuel_records f
+    JOIN vehicles v ON v.id=f.vehicle_id
+    LEFT JOIN tanks t ON t.id=f.tank_id
+    LEFT JOIN drivers d ON d.id=f.driver_id
+    ORDER BY f.fuel_date DESC, f.id DESC
+  `).all());
 });
 app.post("/api/fuel",auth,(req,res)=>{
   const {vehicle_id,driver_id,tank_id,pump_station="Depot 01",fuel_date,litres,unit_price,odometer,notes}=req.body||{};
@@ -255,8 +264,18 @@ app.post("/api/fuel",auth,(req,res)=>{
     return res.status(400).json({message:"Fuel type does not match vehicle"});
   if(driver_id && !db.prepare("SELECT id FROM drivers WHERE id=?").get(driver_id))
     return res.status(404).json({message:"Driver not found"});
-  if(tank_id && !db.prepare("SELECT id FROM tanks WHERE id=?").get(tank_id))
+  let tank = null;
+if (tank_id) {
+  tank = db.prepare("SELECT * FROM tanks WHERE id=?").get(tank_id);
+  if (!tank) {
     return res.status(404).json({message:"Storage tank not found"});
+  }
+  if (tank.fuel_type !== vehicle.fuel_type) {
+    return res.status(400).json({
+      message: "The selected tank fuel type does not match the vehicle fuel type."
+    });
+  }
+}
   const previous=db.prepare("SELECT odometer FROM fuel_records WHERE vehicle_id=? ORDER BY odometer DESC LIMIT 1").get(vid);
   const audit=previous && odo<previous.odometer ? "Flagged" : "Verified";
   const transaction=db.transaction(()=>{
@@ -276,7 +295,6 @@ app.post("/api/fuel",auth,(req,res)=>{
   try {const id=transaction();res.status(201).json({message:"Dispense recorded",id,audit_status:audit});}
   catch(e){res.status(400).json({message:e.message||"Could not save dispense"});}
 });
-/* EDIT FUEL DISPENSE RECORD */
 app.put("/api/fuel/:id", auth, adminOnly, (req, res) => {
   const {vehicle_id,driver_id,tank_id,pump_station,fuel_date,litres,unit_price,odometer,notes} = req.body || {};
   const l = number(litres);
@@ -354,7 +372,6 @@ app.delete("/api/fuel/:id",auth,adminOnly,(req,res)=>{
   if(!r.changes)return res.status(404).json({message:"Transaction not found"});
   res.json({message:"Transaction deleted"});
 });
-
 app.get("/api/tanks",auth,(req,res)=>res.json(db.prepare("SELECT * FROM tanks ORDER BY id").all()));
 app.post("/api/tanks/deliveries",auth,(req,res)=>{
   const {tank_id,litres,unit_price,delivery_date,supplier}=req.body||{};
@@ -371,7 +388,6 @@ app.post("/api/tanks/deliveries",auth,(req,res)=>{
   });
   tx();res.status(201).json({message:"Bulk delivery recorded"});
 });
-
 app.get("/api/dashboard",auth,(req,res)=>{
   const month=db.prepare(`SELECT COALESCE(SUM(litres),0) litres,COALESCE(SUM(cost),0) cost
     FROM fuel_records WHERE strftime('%Y-%m',fuel_date)=strftime('%Y-%m','now')`).get();
@@ -411,6 +427,5 @@ app.get("/api/reports/efficiency",auth,(req,res)=>{
   WHERE x.prev IS NOT NULL AND x.odometer>x.prev GROUP BY v.id ORDER BY efficiency DESC`).all();
   res.json(rows);
 });
-
 app.use((req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 app.listen(PORT,()=>console.log(`Pima Lita 254 running at http://localhost:${PORT}`));
