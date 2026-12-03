@@ -326,6 +326,7 @@ async function deleteVehicle(id) {
     alert(error.message);
   }
 }
+
 async function flagVehicle(id) {
   const reason = prompt("Enter the reason for flagging this vehicle:");
 
@@ -334,7 +335,7 @@ async function flagVehicle(id) {
   try {
     const result = await api(`/api/vehicles/${id}/flag`, {
       method: "POST",
-      body: { reason: reason.trim() }
+      body: JSON.stringify({ reason: reason.trim() })
     });
 
     alert(result.message);
@@ -345,6 +346,7 @@ async function flagVehicle(id) {
     alert(error.message || "Could not flag vehicle");
   }
 }
+
 async function loadVehicleFlags() {
   const flags = await api("/api/vehicle-flags");
 
