@@ -7,14 +7,37 @@ const litres = n => Number(n || 0).toLocaleString("en-KE",{maximumFractionDigits
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const authHeaders = () => ({ "Content-Type":"application/json", ...(token?{Authorization:"Bearer "+token}:{}) });
 
-async function api(url, options={}) {
+
+async function api(url, options = {}) {
   console.log("API REQUEST:", API + url);
-console.log("METHOD:", options.method || "GET");
-  const response = await fetch(API+url,{...options,headers:{...authHeaders(),...(options.headers||{})}});
-  const data = await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.message || "Request failed");
+
+  const response = await fetch(API + url, {
+    ...options,
+    headers: {
+      ...authHeaders(),
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+
+  console.log("SERVER RESPONSE:", text);
+
+  let data;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("Server returned an invalid JSON response");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.message || "Request failed");
+  }
+
   return data;
 }
+
 function toast(message) {
   const el=document.getElementById("toast"); el.textContent=message; el.style.display="block";
   setTimeout(()=>el.style.display="none",3000);
