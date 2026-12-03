@@ -350,10 +350,12 @@ async function flagVehicle(id) {
 async function loadVehicleFlags() {
   const flags = await api("/api/vehicle-flags");
 
+  console.log("VEHICLE FLAGS RESPONSE:", flags);
+  console.log("IS ARRAY:", Array.isArray(flags));
+
   const body = document.getElementById("flaggedVehiclesBody");
 
   if (!body) return;
-
   body.innerHTML = flags.map(f => `
     <tr>
       <td>${esc(f.registration_number)}</td>
