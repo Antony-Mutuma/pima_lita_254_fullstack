@@ -1,10 +1,10 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const path = require("path");
 const db = require("./database");
+const bcryptjs = require("bcryptjs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,14 +21,9 @@ function auth(req, res, next) {
   try { req.user = jwt.verify(token, JWT_SECRET); next(); }
   catch { return res.status(401).json({ message: "Session expired. Please log in again." }); }
 }
-function adminOnly(req,res,next) {
-  if (req.user.role !== "System Administrator") return res.status(403).json({message:"Administrator access required"});
-  next();
-}
-const number = v => Number.isFinite(Number(v)) ? Number(v) : NaN;
 function allowRoles(...roles) {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
+    if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
         message: "You are not authorized to access this feature"
       });
@@ -37,6 +32,12 @@ function allowRoles(...roles) {
     next();
   };
 }
+
+function adminOnly(req,res,next) {
+  if (req.user.role !== "System Administrator") return res.status(403).json({message:"Administrator access required"});
+  next();
+}
+const number = v => Number.isFinite(Number(v)) ? Number(v) : NaN;
 app.get("/api/health", (req,res) => res.json({status:"ok",system:"Pima Lita 254"}));
 app.get("/api/test-route", (req, res) => {
   console.log("TEST ROUTE ACCESSED");
@@ -52,7 +53,15 @@ app.post("/api/auth/login", (req,res) => {
   if (!user || user.role !== role || !bcrypt.compareSync(password,user.password_hash))
     return res.status(401).json({message:"Invalid login details"});
   const token = jwt.sign({id:user.id,username:user.username,role:user.role},JWT_SECRET,{expiresIn:"8h"});
-  res.json({message:"Login successful",user:{id:user.id,username:user.username,role:user.role}});
+res.json({
+  message: "Login successful",
+  token: token,
+  user: {
+    id: user.id,
+    username: user.username,
+    role: user.role
+  }
+});
 });
 
 app.get("/api/me",auth,(req,res)=>res.json({user:req.user}));

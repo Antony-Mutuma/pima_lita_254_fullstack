@@ -73,7 +73,6 @@ if (!userCount) {
   db.prepare("INSERT INTO users(username,password_hash,role) VALUES(?,?,?)")
     .run("EMP-1042", hash, "System Administrator");
 }
-const bcrypt = require("bcryptjs");
 const createUser = db.prepare(`
   INSERT OR IGNORE INTO users
   (username, password_hash, role)
@@ -81,8 +80,8 @@ const createUser = db.prepare(`
 `);
 const operatorPassword = bcrypt.hashSync("Operator@123", 10);
 const managerPassword = bcrypt.hashSync("Manager@123", 10);
-createUser.run("operator1", operatorPassword, "operator");
-createUser.run("manager1", managerPassword, "manager");
+createUser.run("operator1", operatorPassword, "Station Operator");
+createUser.run("manager1", managerPassword, "Fleet Manager");
 
 
 const vehicleCount = db.prepare("SELECT COUNT(*) AS n FROM vehicles").get().n;
@@ -109,19 +108,30 @@ if (!vehicleCount) {
   ];
   vehicles.forEach(v => insertVehicle.run(...v));
 
-  const insertTank = db.prepare("INSERT INTO tanks(name,fuel_type,capacity,current_stock) VALUES(?,?,?,?)");
-  insertTank.run("Tank 1: Heavy Diesel","Diesel",50000,39000);
-  insertTank.run("Tank 2: Unleaded Petrol","Petrol",30000,13500);
-  insertTank.run("Tank 3: Generator Reserve","Diesel",10000,2200);
-for (const tank of seedTanks) {
-  const existingTank = db.prepare(
-    "SELECT id FROM tanks WHERE name = ?"
-  ).get(tank[0]);
+  
+const insertTank = db.prepare(`
+  INSERT INTO tanks (name, fuel_type, capacity, current_stock)
+  SELECT ?, ?, ?, ?
+  WHERE NOT EXISTS (
+    SELECT 1 FROM tanks WHERE name = ?
+  )
+`);
 
-  if (!existingTank) {
-    insertTank.run(...tank);
-  }
-}
+insertTank.run(
+  "Tank 1: Heavy Diesel", "Diesel", 50000, 39000,
+  "Tank 1: Heavy Diesel"
+);
+
+insertTank.run(
+  "Tank 2: Unleaded Petrol", "Petrol", 30000, 13500,
+  "Tank 2: Unleaded Petrol"
+);
+
+insertTank.run(
+  "Tank 3: Generator Reserve", "Diesel", 10000, 2200,
+  "Tank 3: Generator Reserve"
+);
+
   const insertFuel = db.prepare(`INSERT INTO fuel_records
     (transaction_code,vehicle_id,driver_id,tank_id,pump_station,fuel_date,litres,unit_price,cost,odometer,audit_status)
     VALUES(?,?,?,?,?,?,?,?,?,?,?)`);
