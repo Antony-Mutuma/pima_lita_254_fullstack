@@ -21,7 +21,7 @@ async function api(url, options = {}) {
 
   const text = await response.text();
 
-  console.log("SERVER RESPONSE:", text);
+  console.log("SERVER RESPONSE FOR", url, ":", text);
 
   let data;
 
@@ -372,7 +372,7 @@ async function flagVehicle(id) {
 
 async function loadVehicleFlags() {
   const flags = await api("/api/vehicle-flags");
-
+  console.log("LOAD VEHICLE FLAGS FUNCTION RUNNING");
   console.log("VEHICLE FLAGS RESPONSE:", flags);
   console.log("IS ARRAY:", Array.isArray(flags));
 

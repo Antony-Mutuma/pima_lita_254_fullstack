@@ -103,7 +103,7 @@ app.get("/api/vehicle-flags", auth, (req, res) => {
 
   res.json(flags);
 });
-app.post("/api/vehicles/:id/flag", auth, allowRoles("admin", "manager"), (req, res) => {
+app.post("/api/vehicles/:id/flag", auth, allowRoles("System Administrator", "Fleet Manager"), (req, res) => {
   const vehicleId = Number(req.params.id);
   const reason = String(req.body.reason || "").trim();
 
