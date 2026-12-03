@@ -26,7 +26,17 @@ function adminOnly(req,res,next) {
   next();
 }
 const number = v => Number.isFinite(Number(v)) ? Number(v) : NaN;
+function allowRoles(...roles) {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: "You are not authorized to access this feature"
+      });
+    }
 
+    next();
+  };
+}
 app.get("/api/health", (req,res) => res.json({status:"ok",system:"Pima Lita 254"}));
 app.get("/api/test-route", (req, res) => {
   console.log("TEST ROUTE ACCESSED");
@@ -42,7 +52,7 @@ app.post("/api/auth/login", (req,res) => {
   if (!user || user.role !== role || !bcrypt.compareSync(password,user.password_hash))
     return res.status(401).json({message:"Invalid login details"});
   const token = jwt.sign({id:user.id,username:user.username,role:user.role},JWT_SECRET,{expiresIn:"8h"});
-  res.json({token,user:{id:user.id,username:user.username,role:user.role}});
+  res.json({message:"Login successful",user:{id:user.id,username:user.username,role:user.role}});
 });
 
 app.get("/api/me",auth,(req,res)=>res.json({user:req.user}));
@@ -55,7 +65,7 @@ app.get("/api/vehicles",auth,(req,res)=>{
     WHERE v.registration_number LIKE ? OR v.model LIKE ?
     GROUP BY v.id ORDER BY v.id DESC`).all(q,q));
 });
-app.post("/api/vehicles",auth,(req,res)=>{
+app.post("/api/vehicles",auth,allowRoles("Fleet Manager"),(req,res)=>{
   const {registration_number,model,fuel_type,tank_capacity=0,odometer=0,status="Active"}=req.body||{};
   if(!registration_number||!model||!["Diesel","Petrol"].includes(fuel_type)||number(tank_capacity)<0||number(odometer)<0)
     return res.status(400).json({message:"Provide a valid registration, model, fuel type, capacity and odometer"});
@@ -65,7 +75,7 @@ app.post("/api/vehicles",auth,(req,res)=>{
     res.status(201).json({message:"Vehicle added",id:info.lastInsertRowid});
   } catch(e){res.status(409).json({message:"Registration number already exists"});}
 });
-app.put("/api/vehicles/:id", auth, (req, res) => {
+app.put("/api/vehicles/:id", auth, allowRoles("Fleet Manager"), (req, res) => {
   const {
     registration_number,
     model,
@@ -253,7 +263,7 @@ app.get("/api/fuel",auth,(req,res)=>{
     ORDER BY f.fuel_date DESC, f.id DESC
   `).all());
 });
-app.post("/api/fuel",auth,(req,res)=>{
+app.post("/api/fuel",auth,allowRoles("Fuel Station Operator"),(req,res)=>{
   const {vehicle_id,driver_id,tank_id,pump_station="Depot 01",fuel_date,litres,unit_price,odometer,notes}=req.body||{};
   const l=number(litres), p=number(unit_price), odo=number(odometer), vid=number(vehicle_id);
   if(!vid||!fuel_date||!Number.isFinite(l)||l<=0||!Number.isFinite(p)||p<0||!Number.isFinite(odo)||odo<0)
@@ -372,8 +382,8 @@ app.delete("/api/fuel/:id",auth,adminOnly,(req,res)=>{
   if(!r.changes)return res.status(404).json({message:"Transaction not found"});
   res.json({message:"Transaction deleted"});
 });
-app.get("/api/tanks",auth,(req,res)=>res.json(db.prepare("SELECT * FROM tanks ORDER BY id").all()));
-app.post("/api/tanks/deliveries",auth,(req,res)=>{
+app.get("/api/tanks",auth,allowRoles("Fleet Manager","Fuel Station Operator"),(req,res)=>res.json(db.prepare("SELECT * FROM tanks ORDER BY id").all()));
+app.post("/api/tanks/deliveries",auth,allowRoles("Fleet Manager","Fuel Station Operator"),(req,res)=>{
   const {tank_id,litres,unit_price,delivery_date,supplier}=req.body||{};
   const l=number(litres),p=number(unit_price);
   if(!tank_id||!delivery_date||!Number.isFinite(l)||l<=0||!Number.isFinite(p)||p<0)

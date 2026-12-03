@@ -73,6 +73,17 @@ if (!userCount) {
   db.prepare("INSERT INTO users(username,password_hash,role) VALUES(?,?,?)")
     .run("EMP-1042", hash, "System Administrator");
 }
+const bcrypt = require("bcryptjs");
+const createUser = db.prepare(`
+  INSERT OR IGNORE INTO users
+  (username, password_hash, role)
+  VALUES (?, ?, ?)
+`);
+const operatorPassword = bcrypt.hashSync("Operator@123", 10);
+const managerPassword = bcrypt.hashSync("Manager@123", 10);
+createUser.run("operator1", operatorPassword, "operator");
+createUser.run("manager1", managerPassword, "manager");
+
 
 const vehicleCount = db.prepare("SELECT COUNT(*) AS n FROM vehicles").get().n;
 if (!vehicleCount) {
