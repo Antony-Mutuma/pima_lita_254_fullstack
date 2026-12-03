@@ -316,7 +316,7 @@
   <section id="view-login">
     <div class="login-card">
       <div class="login-header">
-        <h1>⛽ Pima Lita 254</h1>
+        <h1> Pima Lita 254</h1>
         <p>Fuel Consumption Management System</p>
       </div>
       <form onsubmit="handleLogin(event)">
@@ -347,15 +347,15 @@
   <div id="view-app">
     <div class="app-container">
       <aside class="sidebar">
-        <div class="brand">⛽ Pima Lita 254</div>
+        <div class="brand"> Pima Lita 254</div>
         <ul class="nav">
-          <li><a class="active" onclick="switchTab('tab-dashboard', this)">📊 Dashboard</a></li>
-          <li><a onclick="switchTab('tab-vehicles', this)">🚚 Vehicles</a></li>
-          <li><a onclick="switchTab('tab-drivers', this)">👨‍✈️ Drivers</a></li>
-          <li><a onclick="switchTab('tab-dispense', this)">⛽ Dispense Logs</a></li>
-          <li><a onclick="switchTab('tab-tanks', this)">🛢️ Storage Tanks</a></li>
-          <li><a onclick="switchTab('tab-reports', this)">📈 Reports</a></li>
-          <li><a onclick="handleLogout()">🚪 Logout</a></li>
+          <li><a class="active" onclick="switchTab('tab-dashboard', this)"> Dashboard</a></li>
+          <li><a onclick="switchTab('tab-vehicles', this)">Vehicles</a></li>
+          <li><a onclick="switchTab('tab-drivers', this)">Drivers</a></li>
+          <li><a onclick="switchTab('tab-dispense', this)">Dispense Logs</a></li>
+          <li><a onclick="switchTab('tab-tanks', this)"> Storage Tanks</a></li>
+          <li><a onclick="switchTab('tab-reports', this)"> Reports</a></li>
+          <li><a onclick="handleLogout()"> Logout</a></li>
         </ul>
       </aside>
       <main class="main">
@@ -391,7 +391,7 @@
           </section>
           <div class="content-grid">
             <section class="card">
-              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">📋 Recent Dispense Logs</h2>
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;"> Recent Dispense Logs</h2>
               <table>
                 <thead>
                   <tr><th>Time</th><th>Vehicle</th><th>Driver</th><th>Fuel</th><th>Liters</th><th>Cost</th></tr>
@@ -400,7 +400,7 @@
               </table>
             </section>
             <section class="card">
-              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">🛢️ Depot Storage Tanks</h2>
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;"> Depot Storage Tanks</h2>
               <div style="margin-bottom: 0.85rem; font-size: 0.8rem;">
                 <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;"><span>Diesel Tank 1</span><span>78% (39k L)</span></div>
                 <div class="bar"><div class="fill" style="width: 78%;"></div></div>
@@ -410,7 +410,7 @@
                 <div class="bar"><div class="fill" style="width: 45%; background: mediumseagreen;"></div></div>
               </div>
               <div class="alert-box">
-                ⚠️ <strong>Flagged:</strong> Vehicle KDE-553C recorded an odometer jump vs trip log.
+                 <strong>Flagged:</strong> Vehicle KDE-553C recorded an odometer jump vs trip log.
               </div>
             </section>
           </div>
@@ -433,7 +433,7 @@
             <input id="vehicleSearch" type="text" class="search-input" placeholder="Search vehicle by registration plate or model...">
           </div>
           <section class="card">
-            <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">🚚 Vehicle Fleet Roster</h2>
+            <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;"> Vehicle Fleet Roster</h2>
             <table>
               <thead>
                 <tr><th>Plate No.</th><th>Make &amp; Model</th><th>Driver</th><th>Fuel</th><th>Tank Cap</th><th>Odometer</th><th>Status</th><th>Actions</th></tr>
@@ -483,7 +483,7 @@
             <div class="card"><h3>Discrepancies</h3><p id="flaggedCount" style="color: pink;">0 Flagged</p><span style="color: crimson;">Audit investigation</span></div>
           </section>
           <section class="card">
-            <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">📋 Recent Dispensing Transactions</h2>
+            <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">Recent Dispensing Transactions</h2>
             <table>
               <thead>
                 <tr><th>Txn ID</th><th>Time</th><th>Plate</th><th>Driver</th><th>Pump Station</th><th>Fuel</th><th>Volume</th><th>Cost</th><th>Audit Status</th><th>Actions</th></tr>
@@ -514,15 +514,15 @@
               <h1>Fuel Consumption Analytics & Reports</h1>
               <p>Fleet Performance, Cost Variances &amp; Driver Rankings</p>
             </div>
-            <button class="btn" onclick="exportReport()">📥 Export Report</button>
+            <button class="btn" onclick="exportReport()"> Export Report</button>
           </header>
           <div class="analytics-grid">
             <section class="card">
-              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">📊 Monthly Fuel Consumption</h2>
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;"> Monthly Fuel Consumption</h2>
               <div id="consumptionReport">Loading report...</div>
             </section>
             <section class="card">
-              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;">🏆 Vehicle Fuel Economy</h2>
+              <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;"> Vehicle Fuel Economy</h2>
               <div style="overflow-x:auto">
                 <table><thead><tr><th>Vehicle</th><th>Distance</th><th>Fuel</th><th>Economy</th></tr></thead>
                 <tbody id="efficiencyReport"><tr><td colspan="4">Loading...</td></tr></tbody></table>
