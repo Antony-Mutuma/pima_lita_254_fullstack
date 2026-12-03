@@ -445,7 +445,7 @@ async function refreshTanks(){
   const total=tanksCache.reduce((s,t)=>s+Number(t.current_stock),0);
   const e=document.getElementById("tankCards");
   e.innerHTML=tanksCache.map(t=>{const pct=Math.min(100,Math.round(t.current_stock/t.capacity*100));return `<div class="card">
-    <div style="display:flex;justify-content:space-between;margin-bottom:.5rem"><strong>🛢️ ${esc(t.name)}</strong><span>${pct}%</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:.5rem"><strong> ${esc(t.name)}</strong><span>${pct}%</span></div>
     <div class="gauge-track"><div class="fill" style="width:${pct}%"></div></div>
     <p style="font-size:.8rem;color:lightgray;margin-top:.5rem">${litres(t.current_stock)} / ${litres(t.capacity)} ${pct<25?"(Refill soon)":"(Normal)"}</p>
   </div>`;}).join("");
