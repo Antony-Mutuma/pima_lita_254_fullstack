@@ -433,12 +433,14 @@
             <input id="vehicleSearch" type="text" class="search-input" placeholder="Search vehicle by registration plate or model...">
           </div>
           <section class="card">
+            <section id="flagged-vehicles"></section>
             <h2 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: white;"> Vehicle Fleet Roster</h2>
             <table>
               <thead>
-                <tr><th>Plate No.</th><th>Make &amp; Model</th><th>Driver</th><th>Fuel</th><th>Tank Cap</th><th>Odometer</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>Plate No.</th><th>Make &amp; Model</th><th>Driver</th><th>Fuel</th><th>Tank Cap</th><th>Odometer</th><th>Status</th><th>Flagged By</th><th>Date Flagged</th><th>Actions</th></tr>
               </thead>
-              <tbody id="vehiclesBody"><tr><td colspan="8">Loading vehicles...</td></tr></tbody>
+              <tbody id="flaggedVehiclesBody"></tbody>
+              <tbody id="vehiclesBody"><tr><td colspan="10">Loading vehicles...</td></tr></tbody>
             </table>
           </section>
         </div>

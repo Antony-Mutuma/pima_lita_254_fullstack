@@ -84,6 +84,55 @@ app.post("/api/vehicles",auth,allowRoles("Fleet Manager"),(req,res)=>{
     res.status(201).json({message:"Vehicle added",id:info.lastInsertRowid});
   } catch(e){res.status(409).json({message:"Registration number already exists"});}
 });
+app.get("/api/vehicle-flags", auth, (req, res) => {
+  const flags = db.prepare(`
+    SELECT
+      vf.id,
+      vf.vehicle_id,
+      vf.reason,
+      vf.flagged_at,
+      v.registration_number,
+      v.model,
+      u.username AS flagged_by
+    FROM vehicle_flags vf
+    JOIN vehicles v ON v.id = vf.vehicle_id
+    LEFT JOIN users u ON u.id = vf.flagged_by
+    WHERE vf.resolved = 0
+    ORDER BY vf.flagged_at DESC
+  `).all();
+
+  res.json(flags);
+});
+app.post("/api/vehicles/:id/flag", auth, allowRoles("admin", "manager"), (req, res) => {
+  const vehicleId = Number(req.params.id);
+  const reason = String(req.body.reason || "").trim();
+
+  if (!Number.isInteger(vehicleId) || vehicleId <= 0) {
+    return res.status(400).json({ message: "Invalid vehicle ID" });
+  }
+
+  if (!reason) {
+    return res.status(400).json({ message: "Enter a reason for flagging" });
+  }
+
+  const vehicle = db.prepare(
+    "SELECT id FROM vehicles WHERE id = ?"
+  ).get(vehicleId);
+
+  if (!vehicle) {
+    return res.status(404).json({ message: "Vehicle not found" });
+  }
+
+  const result = db.prepare(`
+    INSERT INTO vehicle_flags (vehicle_id, reason, flagged_by)
+    VALUES (?, ?, ?)
+  `).run(vehicleId, reason, req.user.id);
+
+  res.status(201).json({
+    message: "Vehicle flagged successfully",
+    flag_id: result.lastInsertRowid
+  });
+});
 app.put("/api/vehicles/:id", auth, allowRoles("Fleet Manager"), (req, res) => {
   const {
     registration_number,

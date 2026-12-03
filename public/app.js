@@ -254,10 +254,11 @@ async function refreshVehicles() {
       <td>
         <button onclick="editVehicle(${v.id})">Edit</button>
         <button onclick="deleteVehicle(${v.id})">Delete</button>
+        <button onclick="flagVehicle(${v.id})">Flag</button>
       </td>
     </tr>
   `).join("") ||
-  '<tr><td colspan="8">No vehicles registered</td></tr>';
+  '<tr><td colspan="10">No vehicles registered</td></tr>';
 }
 function editVehicle(id) {
   const vehicle = vehiclesCache.find(
@@ -323,6 +324,64 @@ async function deleteVehicle(id) {
 
   } catch(error) {
     alert(error.message);
+  }
+}
+async function flagVehicle(id) {
+  const reason = prompt("Enter the reason for flagging this vehicle:");
+
+  if (!reason || !reason.trim()) return;
+
+  try {
+    const result = await api(`/api/vehicles/${id}/flag`, {
+      method: "POST",
+      body: { reason: reason.trim() }
+    });
+
+    alert(result.message);
+    await refreshVehicles();
+    await loadVehicleFlags();
+
+  } catch (error) {
+    alert(error.message || "Could not flag vehicle");
+  }
+}
+async function loadVehicleFlags() {
+  const flags = await api("/api/vehicle-flags");
+
+  const body = document.getElementById("flaggedVehiclesBody");
+
+  if (!body) return;
+
+  body.innerHTML = flags.map(f => `
+    <tr>
+      <td>${esc(f.registration_number)}</td>
+      <td>${esc(f.model || "—")}</td>
+      <td>${esc(f.reason)}</td>
+      <td>${esc(f.flagged_by || "—")}</td>
+      <td>${esc(new Date(f.flagged_at).toLocaleString())}</td>
+      <td>
+        <button onclick="resolveVehicleFlag(${f.id})">
+          Resolve
+        </button>
+      </td>
+    </tr>
+  `).join("") ||
+  '<tr><td colspan="6">No flagged vehicles</td></tr>';
+}
+async function resolveVehicleFlag(id) {
+  if (!confirm("Are you sure you want to resolve this flag?")) return;
+
+  try {
+    const result = await api(`/api/vehicle-flags/${id}/resolve`, {
+      method: "PATCH"
+    });
+
+    alert(result.message);
+    await loadVehicleFlags();
+    await refreshVehicles();
+
+  } catch (error) {
+    alert(error.message || "Could not resolve vehicle flag");
   }
 }
 async function refreshFuel() {

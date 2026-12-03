@@ -56,6 +56,17 @@ CREATE TABLE IF NOT EXISTS fuel_records (
   FOREIGN KEY(driver_id) REFERENCES drivers(id),
   FOREIGN KEY(tank_id) REFERENCES tanks(id)
 );
+CREATE TABLE IF NOT EXISTS vehicle_flags (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  vehicle_id INTEGER NOT NULL,
+  reason TEXT NOT NULL,
+  flagged_by INTEGER,
+  flagged_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  resolved INTEGER DEFAULT 0,
+  resolved_at TEXT,
+  FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
+  FOREIGN KEY (flagged_by) REFERENCES users(id)
+);
 CREATE TABLE IF NOT EXISTS tank_deliveries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tank_id INTEGER NOT NULL,
